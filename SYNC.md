@@ -34,6 +34,7 @@ The procedure Claude runs on every sync (the hourly scheduled task, or when Ashl
    - `schedulingType`: `"automatic"`.
    - Instagram: `metadata.instagram = {type: "reel" for format reel, else "post"; shouldShareToFeed: true; isAiGenerated: true}`.
    - TikTok: `metadata.tiktok = {isAiGenerated: true}`.
+   - X (`buffer.channels.x`, Buffer service `twitter`): `metadata.twitter = {isAiGenerated: true}`; images go in `assets` like Instagram (up to 4). Text must be 280 characters or fewer; if longer, set `bufferError: "Over 280 characters for X. Shorten it in Content Desk."` and skip.
    - `assets`: a `video` for a reel, otherwise one `image` per JPEG, in order, with `altText` taken from the frame titles.
    - Timing: if `asap` is true, use `mode: "customScheduled"` with `dueAt` = now + 5 minutes (America/Denver offset from `get_account`). Still never `shareNow`.
    - Otherwise, if `when` is set, use `mode: "customScheduled"` with `dueAt` = `when` plus the America/Denver offset (from `get_account`). Otherwise use `mode: "addToQueue"`, which is Buffer's next open slot.
