@@ -19,6 +19,9 @@ async def main(job_path, outdir):
     job = json.load(open(job_path))
     brand = dict(job["brand"])
     brand["art"] = [{"name": a["name"], "id": "../" + a["file"], "desc": a.get("desc", "")} for a in brand.get("art", [])]
+    for a, src in zip(brand["art"], job["brand"].get("art", [])):
+        if src.get("kind"): a["kind"] = src["kind"]
+    if brand.get("logoFile"): brand["logoId"] = "../" + brand["logoFile"]
     port = serve()
     os.makedirs(outdir, exist_ok=True)
     async with async_playwright() as p:

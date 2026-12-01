@@ -23,18 +23,43 @@ function drawFrame(ctx,W,H,fr,b,t,arts,clock){
   const COL=themeOf(b);
   // background + grid
   ctx.save();ctx.fillStyle=COL.bg;ctx.fillRect(0,0,W,H);ctx.strokeStyle=COL.grid;ctx.lineWidth=2;
-  for(let x=0;x<W;x+=60){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}for(let y=0;y<H;y+=60){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+  const artI0=fr.art&&arts[fr.art],isPhoto=!!(artI0&&artI0.dataset&&artI0.dataset.kind==="photo");
+  if(isPhoto){const im=artI0,sc=Math.max(W/im.width,H/im.height),dw=im.width*sc,dh=im.height*sc,zoom=1+0.04*Math.min(1,(t||0)/4);ctx.save();ctx.translate(W/2,H/2);ctx.scale(zoom,zoom);ctx.drawImage(im,-dw/2,-dh/2,dw,dh);ctx.restore();const gr=ctx.createLinearGradient(0,0,0,H);gr.addColorStop(0,"rgba(0,0,0,.25)");gr.addColorStop(.55,"rgba(0,0,0,.05)");gr.addColorStop(1,"rgba(0,0,0,.55)");ctx.fillStyle=gr;ctx.fillRect(0,0,W,H)}
+  else{for(let x=0;x<W;x+=60){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}for(let y=0;y<H;y+=60){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}}
+  const logo=arts.__logo,logoH=logo?Math.min((W-160)*logo.height/logo.width,H>1500?190:150):0;
   // ticker
   const tk="  "+((b&&b.ticker)||(b&&b.name)||"").toUpperCase()+"  •";ctx.fillStyle=COL.gold;ctx.fillRect(0,70,W,58);ctx.font='28px "Archivo Black"';ctx.fillStyle=COL.tick;ctx.textBaseline="middle";
   const tw=Math.max(200,ctx.measureText(tk).width);let x0=-((clock||0)*140%tw);while(x0<W){ctx.fillText(tk,x0,100);x0+=tw}
-  // shake on stamp
+  // ---- layout: reserve zones so nothing overlaps ----
   const nF=fr.fields.length,stampT=0.75+nF*0.2,sh=fr.stamp&&t>stampT+0.12&&t<stampT+0.45?(1-(t-stampT-0.12)/0.33)**2*26:0;
+  const big=H>1500,cx=60,cw=W-120,top=big?230:180,pad=44,lh=big?66:56,lineFont=big?64:54;
+  const footTop=logo?H-(big?140:30)-logoH:(b&&b.footer?H-(big?190:84):H-(big?160:60));
+  const artImg=fr.art&&arts[fr.art]&&!isPhoto?arts[fr.art]:null;
+  ctx.textBaseline="alphabetic";
+  ctx.font=`${lineFont}px Anton`;const lineFull=fr.line?wrapLines(ctx,fr.line.toUpperCase(),W-120):[];
+  const reserve=(H-footTop)+(fr.line?lineFull.length*lh+30:0)+(fr.stamp?120:0)+(artImg?(big?360:240):0)+40;
+  const fieldsH=nF?24+nF*68:0,fixedH=pad*2+(fr.kicker?56:0)+fieldsH;
+  const tMax=Math.max(140,Math.min(big?520:380,H-top-fixedH-reserve));
+  const tFit=fitTitle(ctx,fr.title||"",cw-pad*2,tMax,big?150:132,52);
+  const ch=fixedH+tFit.L.length*tFit.s*1.02;
+  const cardBottom=top+ch,stampBottom=fr.stamp?cardBottom+18+95:cardBottom;
+  const zoneTop=stampBottom+24,zoneBot=footTop-24;
+  // choose art placement: beside the closing line (A) or stacked above it (B)
+  let artBox=null,lineBox=null;
+  if(artImg){
+    const zh=zoneBot-zoneTop,ratio=artImg.width/artImg.height;
+    let ah=Math.min(big?860:600,zh),aw=ah*ratio;
+    if(aw>W*0.46){aw=W*0.46;ah=aw/ratio}
+    ctx.font=`${lineFont}px Anton`;const Lside=fr.line?wrapLines(ctx,fr.line.toUpperCase(),W-120-aw-40):[];
+    const sideOK=ah>=(big?300:220)&&(!fr.line||(Lside.length*lh<=zh&&Lside.every(l=>ctx.measureText(l).width<=W-120-aw-40)));
+    if(sideOK){artBox={x:W-aw-40,y:zoneBot-ah,w:aw,h:ah};if(fr.line)lineBox={L:Lside,y:zoneBot-(Lside.length-1)*lh-8}}
+    else{const lineH=fr.line?lineFull.length*lh+20:0,room=zh-lineH;let h2=Math.min(room,big?700:420),w2=h2*ratio;if(w2>W-160){w2=W-160;h2=w2/ratio}
+      if(h2>=(big?200:140))artBox={x:(W-w2)/2,y:zoneTop+(room-h2)/2,w:w2,h:h2};
+      if(fr.line)lineBox={L:lineFull,y:zoneBot-(lineFull.length-1)*lh-8}}
+  }else if(fr.line)lineBox={L:lineFull,y:zoneBot-(lineFull.length-1)*lh-8};
+  // shake on stamp
   ctx.translate(Math.sin(t*90)*sh,Math.cos(t*70)*sh*0.7);
   // card
-  const art=fr.art&&arts[fr.art],cx=60,cw=W-120,top=H>1500?230:180,pad=44;
-  ctx.textBaseline="alphabetic";
-  const tFit=fitTitle(ctx,fr.title||"",cw-pad*2,H>1500?520:380,H>1500?150:132,64);
-  const fieldsH=nF?24+nF*68:0,ch=pad+(fr.kicker?56:0)+tFit.L.length*tFit.s*1.02+fieldsH+pad;
   const k=easeO(t/0.35);ctx.globalAlpha=k;const oy=(1-k)*70;
   ctx.save();ctx.translate(W/2,top+ch/2+oy);ctx.rotate(-0.012);ctx.translate(-W/2,-(top+ch/2));
   ctx.shadowColor=COL.shadow;ctx.shadowBlur=30;ctx.shadowOffsetY=16;ctx.fillStyle=COL.paper;ctx.beginPath();ctx.roundRect?ctx.roundRect(cx,top,cw,ch,16):ctx.rect(cx,top,cw,ch);ctx.fill();ctx.shadowColor="transparent";
@@ -42,24 +67,24 @@ function drawFrame(ctx,W,H,fr,b,t,arts,clock){
   if(fr.kicker){ctx.font='500 30px "IBM Plex Mono"';ctx.fillStyle=COL.mute;ctx.fillText(fr.kicker.toUpperCase(),cx+pad,y+24);y+=56;ctx.strokeStyle=COL.ink;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(cx+pad,y-14);ctx.lineTo(cx+cw-pad,y-14);ctx.stroke()}
   ctx.font=`${tFit.s}px Anton`;ctx.fillStyle=COL.ink;for(const l of tFit.L){y+=tFit.s*0.98;ctx.fillText(l,cx+pad,y)}
   y+=24;
-  fr.fields.forEach(([a,v],i)=>{const ft=0.45+i*0.2;if(t<ft)return;ctx.globalAlpha=k*easeO((t-ft)/0.15);ctx.font='500 32px "IBM Plex Mono"';ctx.fillStyle=COL.mute;ctx.fillText(a.toUpperCase(),cx+pad,y+50);ctx.font='36px "Archivo Black"';ctx.fillStyle=COL.ink;const vw=ctx.measureText(v.toUpperCase()).width;ctx.fillText(v.toUpperCase(),Math.max(cx+pad+260,cx+cw-pad-vw),y+50);y+=68;ctx.globalAlpha=k});
+  fr.fields.forEach(([a,v],i)=>{const ft=0.45+i*0.2;if(t<ft)return;ctx.globalAlpha=k*easeO((t-ft)/0.15);ctx.font='500 32px "IBM Plex Mono"';ctx.fillStyle=COL.mute;ctx.fillText(a.toUpperCase(),cx+pad,y+50);let fs=36;ctx.font=`${fs}px "Archivo Black"`;let vw=ctx.measureText(v.toUpperCase()).width;while(vw>cw-pad*2-250&&fs>22){fs-=2;ctx.font=`${fs}px "Archivo Black"`;vw=ctx.measureText(v.toUpperCase()).width}ctx.fillStyle=COL.ink;ctx.fillText(v.toUpperCase(),cx+cw-pad-vw,y+50);y+=68;ctx.globalAlpha=k});
   ctx.restore();ctx.globalAlpha=1;
-  // art
-  if(art&&t>0.3){const bottom=H-(H>1500?230:90),room=bottom-(top+ch+24),ah=Math.max(H>1500?520:380,Math.min(H>1500?860:600,room)),aw=art.width*ah/art.height,ax=W-aw-30,p=backO((t-0.3)/0.45),ay=bottom-ah+(1-p)*(H*0.5)+Math.sin((clock||0)*3)*6;
-    ctx.save();ctx.shadowColor="rgba(0,0,0,.5)";ctx.shadowBlur=28;ctx.shadowOffsetY=18;ctx.drawImage(art,ax,ay,aw,ah);ctx.restore()}
-  // stamp
+  // art (inside its reserved box only)
+  if(artBox&&t>0.3){const p=backO((t-0.3)/0.45),bob=Math.sin((clock||0)*3)*4;
+    ctx.save();ctx.globalAlpha=Math.min(1,(t-0.3)/0.2);ctx.shadowColor="rgba(0,0,0,.35)";ctx.shadowBlur=24;ctx.shadowOffsetY=14;ctx.drawImage(artImg,artBox.x,artBox.y+(1-p)*80+bob,artBox.w,artBox.h);ctx.restore()}
+  // stamp (just below the card, never over the art box)
   if(fr.stamp&&t>stampT){const sk=easeO((t-stampT)/0.14),sc=2.3-1.3*sk,col=fr.stampColor==="blue"?COL.blue:COL.red;
-    ctx.save();ctx.globalAlpha=Math.min(1,sk*2)*0.92;ctx.translate(cx+cw*0.38,top+ch+18+oy);ctx.rotate(-0.17);ctx.scale(sc,sc);
-    ctx.font="120px Anton";const sw=ctx.measureText(fr.stamp.toUpperCase()).width;ctx.strokeStyle=col;ctx.lineWidth=12;ctx.beginPath();ctx.roundRect?ctx.roundRect(-sw/2-30,-80,sw+60,150,18):ctx.rect(-sw/2-30,-80,sw+60,150);ctx.stroke();
-    ctx.fillStyle=col;ctx.textAlign="center";ctx.fillText(fr.stamp.toUpperCase(),0,45);ctx.restore()}
-
-  // closing line
-  if(fr.line&&t>0.6){ctx.globalAlpha=easeO((t-0.6)/0.3);ctx.font=`${H>1500?64:54}px Anton`;ctx.fillStyle=COL.gold;const L=wrapLines(ctx,fr.line.toUpperCase(),art?W*0.5:W-120);let ly=H-(H>1500?300:150)-(L.length-1)*(H>1500?66:56);for(const l of L){ctx.fillText(l,60,ly);ly+=H>1500?66:56}ctx.globalAlpha=1}
+    ctx.save();ctx.globalAlpha=Math.min(1,sk*2)*0.92;ctx.translate(cx+cw*0.32,cardBottom+18+oy);ctx.rotate(-0.12);ctx.scale(sc,sc);
+    ctx.font="110px Anton";let sw=ctx.measureText(fr.stamp.toUpperCase()).width;if(sw>cw*0.55){ctx.font=`${Math.floor(110*cw*0.55/sw)}px Anton`;sw=ctx.measureText(fr.stamp.toUpperCase()).width}ctx.strokeStyle=col;ctx.lineWidth=12;ctx.beginPath();ctx.roundRect?ctx.roundRect(-sw/2-30,-80,sw+60,150,18):ctx.rect(-sw/2-30,-80,sw+60,150);ctx.stroke();
+    ctx.fillStyle=col;ctx.textAlign="center";ctx.fillText(fr.stamp.toUpperCase(),0,40);ctx.restore()}
+  // closing line (inside its reserved box)
+  if(lineBox&&t>0.6){ctx.globalAlpha=easeO((t-0.6)/0.3);ctx.font=`${lineFont}px Anton`;ctx.fillStyle=isPhoto?"#ffffff":COL.gold;let ly=lineBox.y;for(const l of lineBox.L){ctx.fillText(l,60,ly);ly+=lh}ctx.globalAlpha=1}
   ctx.restore();
   // footer
-  if(b&&b.footer){ctx.font='500 24px "IBM Plex Mono"';ctx.fillStyle=COL.foot;ctx.textAlign="center";ctx.fillText(b.footer,W/2,H-(H>1500?150:44));ctx.textAlign="left"}
+  if(logo){const lw=logoH*logo.width/logo.height,ly2=H-(H>1500?140:30)-logoH;ctx.save();ctx.shadowColor="rgba(0,0,0,.18)";ctx.shadowBlur=14;ctx.drawImage(logo,(W-lw)/2,ly2,lw,logoH);ctx.restore()}
+  else if(b&&b.footer){ctx.font='500 24px "IBM Plex Mono"';ctx.fillStyle=isPhoto?"rgba(255,255,255,.85)":COL.foot;ctx.textAlign="center";ctx.fillText(b.footer,W/2,H-(H>1500?150:44));ctx.textAlign="left"}
 }
-async function artMap(b,frames){const A=artOf(b),m={};for(const f of frames){if(f.art&&!m[f.art]){const a=A.find(x=>x.name===f.art);if(a)try{m[f.art]=await loadImg(a.id)}catch(e){}}}return m}
+async function artMap(b,frames){const A=artOf(b),m={};for(const f of frames){if(f.art&&!m[f.art]){const a=A.find(x=>x.name===f.art);if(a)try{const im=await loadImg(a.id);if(a.kind)im.dataset.kind=a.kind;m[f.art]=im}catch(e){}}}if(b&&b.logoId)try{m.__logo=await loadImg(b.logoId)}catch(e){}return m}
 async function renderStill(fr,b,arts){const c=document.createElement("canvas");c.width=1080;c.height=1350;drawFrame(c.getContext("2d"),1080,1350,fr,b,99,arts,0);return new Promise(r=>c.toBlob(r,"image/jpeg",0.92))}
 function pickMime(){for(const m of ["video/mp4;codecs=avc1.42E01E","video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm"])if(window.MediaRecorder&&MediaRecorder.isTypeSupported(m))return m;return""}
 async function recordReel(frames,b,arts,onTick){
