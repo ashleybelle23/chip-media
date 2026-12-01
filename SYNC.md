@@ -20,7 +20,7 @@ The procedure Claude runs on every sync (the hourly scheduled task, or when Ashl
    - have **no `remix` field** (remixes can't go through Buffer; see "Remix emails" below)
    - are on a network in `buffer.channels`
    - have a `format` other than `text` (Instagram needs media)
-   - have a `when` that is empty or in the future
+   - have a `when` that is empty or in the future, **or** have `asap: true` (Ashley tapped Post ASAP; send these first, whatever `when` says)
 
    If a post has no `spec`, set `bufferError: "No visual yet. Click Make visual in Content Desk."` and skip it.
 4. For each post:
@@ -35,13 +35,17 @@ The procedure Claude runs on every sync (the hourly scheduled task, or when Ashl
    - Instagram: `metadata.instagram = {type: "reel" for format reel, else "post"; shouldShareToFeed: true; isAiGenerated: true}`.
    - TikTok: `metadata.tiktok = {isAiGenerated: true}`.
    - `assets`: a `video` for a reel, otherwise one `image` per JPEG, in order, with `altText` taken from the frame titles.
-   - Timing: if `when` is set, use `mode: "customScheduled"` with `dueAt` = `when` plus the America/Denver offset (from `get_account`). Otherwise use `mode: "addToQueue"`, which is Buffer's next open slot.
+   - Timing: if `asap` is true, use `mode: "customScheduled"` with `dueAt` = now + 5 minutes (America/Denver offset from `get_account`). Still never `shareNow`.
+   - Otherwise, if `when` is set, use `mode: "customScheduled"` with `dueAt` = `when` plus the America/Denver offset (from `get_account`). Otherwise use `mode: "addToQueue"`, which is Buffer's next open slot.
 6. Write back to the post with `db_write update` (ifVersion from the query):
    - `buffer: {id, status: "scheduled", dueAt, sentToBufferAt: <epoch ms>, media: [urls]}`
    - `scheduledAt: <epoch ms>`
    - remove `bufferError`
 7. Refresh earlier sends. For posts whose `buffer.status` is `"scheduled"` and whose `dueAt` has passed, call `get_post`. Once Buffer reports the post as sent, set `buffer.status: "sent"` and `postedAt`. If Buffer reports an error, copy it into `bufferError`.
 8. Finish with one line: how many posts were sent, how many are waiting, and any errors.
+
+## Sync on request
+If Ashley asks in chat to "sync CHIP to Buffer now", run these same steps immediately.
 
 # Remix emails
 
