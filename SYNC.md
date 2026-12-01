@@ -43,7 +43,10 @@ The procedure Claude runs on every sync (the hourly scheduled task, or when Ashl
    - `scheduledAt: <epoch ms>`
    - remove `bufferError`
 7. Refresh earlier sends. For posts whose `buffer.status` is `"scheduled"` and whose `dueAt` has passed, call `get_post`. Once Buffer reports the post as sent, set `buffer.status: "sent"` and `postedAt`. If Buffer reports an error, copy it into `bufferError`.
-8. Finish with one line: how many posts were sent, how many are waiting, and any errors.
+8. Refresh results (feeds the learning loop). For each brand with `buffer.channels`, for each channel: `list_posts` with `status: ["sent"]`, `includeMetrics: true`, `first: 30`, sorted by `dueAt` desc. For every post that has `metrics`, write `metrics/b_<buffer post id>` with `db_write set`:
+   `{brandId, platform: <the channels key, e.g. instagram or x>, postId: <Content Desk post id whose buffer.id matches, else null>, text: <first 600 chars>, when and date: <sentAt as local America/Denver time, YYYY-MM-DDTHH:MM>, format, pillar, hook (from the matching Content Desk post, else format from the asset type and pillar "(not from the desk)"), views, reach, impressions, likes (from reactions), comments, shares, saves, clicks, follows, avgPlaySec (averageTimeWatched), watchSec (totalTimeWatched × 60), source: "Buffer, pulled <date>", importedAt: <epoch ms, only if the doc is new or any number changed; otherwise keep the old importedAt>}`.
+   Only include fields Buffer returned. Skip posts with no metrics yet. This keeps Performance current and lets Content Desk re-run its review automatically.
+9. Finish with one line: how many posts were sent, how many are waiting, and any errors.
 
 ## Sync on request
 If Ashley asks in chat to "sync CHIP to Buffer now", run these same steps immediately.
