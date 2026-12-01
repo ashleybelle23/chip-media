@@ -1,0 +1,47 @@
+{
+ "name": "CHIP",
+ "ticker": "OPEN CASE \u2022 ESCALATED \u2022 PENDING DEV \u2022 DENIED \u2022 DOCUMENTED \u2022 NO REFUNDS",
+ "footer": "@chip_the_token \u00b7 Satire. Entertainment only. Not financial advice.",
+ "art": [
+  {
+   "name": "pointing",
+   "file": "art/chip/pointing.png"
+  },
+  {
+   "name": "horrified",
+   "file": "art/chip/horrified.png"
+  },
+  {
+   "name": "notes",
+   "file": "art/chip/notes.png"
+  },
+  {
+   "name": "manager",
+   "file": "art/chip/manager.png"
+  },
+  {
+   "name": "wtf",
+   "file": "art/chip/wtf.png"
+  },
+  {
+   "name": "side",
+   "file": "art/chip/side.png"
+  },
+  {
+   "name": "smash",
+   "file": "art/chip/smash.png"
+  },
+  {
+   "name": "nonsense",
+   "file": "art/chip/nonsense.png"
+  },
+  {
+   "name": "confused",
+   "file": "art/chip/confused.png"
+  },
+  {
+   "name": "love",
+   "file": "art/chip/love.png"
+  }
+ ]
+}
