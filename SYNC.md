@@ -18,7 +18,7 @@ The procedure Claude runs on every sync (the hourly scheduled task, or when Ashl
 3. Find posts to send with `db_query posts` where `status == "approved"`. Keep posts that:
    - have no `buffer.id` yet
    - have **no `remix` field** (remixes can't go through Buffer; see "Remix emails" below)
-   - are on a network in `buffer.channels`
+   - have a Buffer channel for their account and network: if the post has an `identity`, use `brand.identities[id == identity].channels[platform]`; otherwise `brand.buffer.channels[platform]`. If there's none, set `bufferError: "<account name>'s <network> isn't connected to Buffer yet."` once and skip it.
    - have a `format` other than `text` (Instagram needs media)
    - have a `when` that is empty or in the future, **or** have `asap: true` (Ashley tapped Post ASAP; send these first, whatever `when` says)
 
@@ -29,7 +29,7 @@ The procedure Claude runs on every sync (the hourly scheduled task, or when Ashl
    3. `git add` the files, commit, and push to `main`. Note the commit SHA.
    4. The media URLs are `https://cdn.jsdelivr.net/gh/ashleybelle23/chip-media@<SHA>/<path>`.
 5. Create the Buffer post with `create_post`:
-   - `channelId`: from `buffer.channels`.
+   - `channelId`: the channel found above (the post's account, or the brand's official channel).
    - `text`: the post's `text`.
    - `schedulingType`: `"automatic"`.
    - Instagram: `metadata.instagram = {type: "reel" for format reel, else "post"; shouldShareToFeed: true; isAiGenerated: true}`.
