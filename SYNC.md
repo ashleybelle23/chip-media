@@ -17,6 +17,7 @@ The procedure Claude runs on every sync (the hourly scheduled task, or when Ashl
 2. Read the brands with `db_list brands`. A brand takes part if it has `buffer.channels`.
 3. Find posts to send with `db_query posts` where `status == "approved"`. Keep posts that:
    - have no `buffer.id` yet
+   - have **no `remix` field** (remixes can't go through Buffer; see "Remix emails" below)
    - are on a network in `buffer.channels`
    - have a `format` other than `text` (Instagram needs media)
    - have a `when` that is empty or in the future
@@ -41,3 +42,40 @@ The procedure Claude runs on every sync (the hourly scheduled task, or when Ashl
    - remove `bufferError`
 7. Refresh earlier sends. For posts whose `buffer.status` is `"scheduled"` and whose `dueAt` has passed, call `get_post`. Once Buffer reports the post as sent, set `buffer.status: "sent"` and `postedAt`. If Buffer reports an error, copy it into `bufferError`.
 8. Finish with one line: how many posts were sent, how many are waiting, and any errors.
+
+# Remix emails
+
+Instagram only lets people remix inside its app, so approved remix posts are emailed to Ashley instead of going to Buffer. This runs as its own hourly scheduled task, which has the Gmail connector.
+
+## Rules
+- Only email posts with `status == "approved"` **and** a `remix` field. Never approve, edit or rewrite anything yourself.
+- Send only to **annesexton28@gmail.com**. Never email anyone else.
+- One email per post: skip any post that already has `remixEmail.sentAt`.
+- If anything fails, write the reason to `remixEmail.error` and move on.
+
+## Steps
+1. Clone this repo and install Playwright, as in the Buffer steps.
+2. `db_query posts` where `status == "approved"`; keep posts with a `remix` field and no `remixEmail.sentAt`. A post with no `spec` gets `remixEmail.error: "No visual yet. Click Make visual in Content Desk."`.
+3. Render CHIP's clip exactly as in Buffer steps 4.1–4.4 (format `reel`), and note the jsDelivr URL.
+4. Send the email with the Gmail connector's send tool, to annesexton28@gmail.com:
+   - Subject: `CHIP remix ready: TKT-<num, 5 digits> (<remix.creator or "Reel">)`
+   - Body (plain text):
+     ```
+     CHIP's clip (tap to open, then save it to your phone):
+     <clip URL>
+
+     The original Reel: <remix.url>
+
+     Caption (copy this):
+     <post text>
+
+     How to post it:
+     1. Open the original Reel in Instagram.
+     2. Tap ••• then Remix, and choose: <layout, in words>.
+     3. Add CHIP's clip from your gallery.
+     4. Paste the caption and share.
+     ```
+     Layouts in words: sequential = "Add to sequence (CHIP after the clip)", side = "Side by side", react = "React (CHIP in the corner)", greenscreen = "Green screen (clip behind CHIP)".
+   - If the connector can only create drafts, create the draft addressed to annesexton28@gmail.com instead and note `draft: true`.
+5. Write back with `db_write update`: `remixEmail: {sentAt: <epoch ms>, to: "annesexton28@gmail.com", clip: <URL>, draft: <true if only a draft>}`, and remove `remixEmail.error`.
+6. Finish with one line: how many remix emails were sent, and any errors. If there was nothing to do, say so in one line.
