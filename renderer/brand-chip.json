@@ -1,7 +1,7 @@
 {
  "name": "CHIP",
- "ticker": "OPEN CASE \u2022 ESCALATED \u2022 PENDING DEV \u2022 DENIED \u2022 DOCUMENTED \u2022 NO REFUNDS",
- "footer": "@chip_the_token \u00b7 Satire. Entertainment only. Not financial advice.",
+ "ticker": "OPEN CASE • ESCALATED • PENDING DEV • DENIED • DOCUMENTED • NO REFUNDS",
+ "footer": "@chip_the_token · Satire. Entertainment only. Not financial advice.",
  "art": [
   {
    "name": "pointing",
@@ -42,6 +42,210 @@
   {
    "name": "love",
    "file": "art/chip/love.png"
+  },
+  {
+   "name": "a-fool-and-his-money",
+   "file": "art/chip/a-fool-and-his-money.png"
+  },
+  {
+   "name": "absolutely-not",
+   "file": "art/chip/absolutely-not.png"
+  },
+  {
+   "name": "and-i-oop",
+   "file": "art/chip/and-i-oop.png"
+  },
+  {
+   "name": "be-so-for-real",
+   "file": "art/chip/be-so-for-real.png"
+  },
+  {
+   "name": "better-late-than-never",
+   "file": "art/chip/better-late-than-never.png"
+  },
+  {
+   "name": "better-pray-mfers",
+   "file": "art/chip/better-pray-mfers.png"
+  },
+  {
+   "name": "bless-your-heart",
+   "file": "art/chip/bless-your-heart.png"
+  },
+  {
+   "name": "cry-me-a-river",
+   "file": "art/chip/cry-me-a-river.png"
+  },
+  {
+   "name": "dis-some-bullshit",
+   "file": "art/chip/dis-some-bullshit.png"
+  },
+  {
+   "name": "famous-last-words",
+   "file": "art/chip/famous-last-words.png"
+  },
+  {
+   "name": "here-we-go-again",
+   "file": "art/chip/here-we-go-again.png"
+  },
+  {
+   "name": "hold-my-beer",
+   "file": "art/chip/hold-my-beer.png"
+  },
+  {
+   "name": "i-beg-your-pardon",
+   "file": "art/chip/i-beg-your-pardon.png"
+  },
+  {
+   "name": "i-cant-defend-this",
+   "file": "art/chip/i-cant-defend-this.png"
+  },
+  {
+   "name": "i-have-questions",
+   "file": "art/chip/i-have-questions.png"
+  },
+  {
+   "name": "i-knew-it",
+   "file": "art/chip/i-knew-it.png"
+  },
+  {
+   "name": "i-rest-my-case",
+   "file": "art/chip/i-rest-my-case.png"
+  },
+  {
+   "name": "i-told-you-so",
+   "file": "art/chip/i-told-you-so.png"
+  },
+  {
+   "name": "im-gonna-need-a-minute",
+   "file": "art/chip/im-gonna-need-a-minute.png"
+  },
+  {
+   "name": "im-listening",
+   "file": "art/chip/im-listening.png"
+  },
+  {
+   "name": "it-is-what-it-is",
+   "file": "art/chip/it-is-what-it-is.png"
+  },
+  {
+   "name": "let-him-cook",
+   "file": "art/chip/let-him-cook.png"
+  },
+  {
+   "name": "make-it-make-sense",
+   "file": "art/chip/make-it-make-sense.png"
+  },
+  {
+   "name": "no-good-deed-goes-unpunished",
+   "file": "art/chip/no-good-deed-goes-unpunished.png"
+  },
+  {
+   "name": "no-notes",
+   "file": "art/chip/no-notes.png"
+  },
+  {
+   "name": "not-today",
+   "file": "art/chip/not-today.png"
+  },
+  {
+   "name": "oh-thats-not-good",
+   "file": "art/chip/oh-thats-not-good.png"
+  },
+  {
+   "name": "play-stupid-games",
+   "file": "art/chip/play-stupid-games.png"
+  },
+  {
+   "name": "pleaaasssseee",
+   "file": "art/chip/pleaaasssseee.png"
+  },
+  {
+   "name": "put-it-in-writing",
+   "file": "art/chip/put-it-in-writing.png"
+  },
+  {
+   "name": "read-the-room",
+   "file": "art/chip/read-the-room.png"
+  },
+  {
+   "name": "respectfully-no",
+   "file": "art/chip/respectfully-no.png"
+  },
+  {
+   "name": "say-less",
+   "file": "art/chip/say-less.png"
+  },
+  {
+   "name": "say-that-again",
+   "file": "art/chip/say-that-again.png"
+  },
+  {
+   "name": "sir-id-like-a-word",
+   "file": "art/chip/sir-id-like-a-word.png"
+  },
+  {
+   "name": "thank-god",
+   "file": "art/chip/thank-god.png"
+  },
+  {
+   "name": "thats-enough-internet",
+   "file": "art/chip/thats-enough-internet.png"
+  },
+  {
+   "name": "the-audacity",
+   "file": "art/chip/the-audacity.png"
+  },
+  {
+   "name": "the-jurys-still-out",
+   "file": "art/chip/the-jurys-still-out.png"
+  },
+  {
+   "name": "the-plot-thickens",
+   "file": "art/chip/the-plot-thickens.png"
+  },
+  {
+   "name": "this-feels-illegal",
+   "file": "art/chip/this-feels-illegal.png"
+  },
+  {
+   "name": "this-too-shall-pass",
+   "file": "art/chip/this-too-shall-pass.png"
+  },
+  {
+   "name": "to-each-their-own",
+   "file": "art/chip/to-each-their-own.png"
+  },
+  {
+   "name": "touch-grass",
+   "file": "art/chip/touch-grass.png"
+  },
+  {
+   "name": "well-well-well",
+   "file": "art/chip/well-well-well.png"
+  },
+  {
+   "name": "what-could-go-wrong",
+   "file": "art/chip/what-could-go-wrong.png"
+  },
+  {
+   "name": "when-pigs-fly",
+   "file": "art/chip/when-pigs-fly.png"
+  },
+  {
+   "name": "whos-in-charge-here",
+   "file": "art/chip/whos-in-charge-here.png"
+  },
+  {
+   "name": "you-cant-make-this-up",
+   "file": "art/chip/you-cant-make-this-up.png"
+  },
+  {
+   "name": "you-do-you",
+   "file": "art/chip/you-do-you.png"
+  },
+  {
+   "name": "you-saw-that-too",
+   "file": "art/chip/you-saw-that-too.png"
   }
  ]
 }
