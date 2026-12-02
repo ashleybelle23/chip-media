@@ -90,7 +90,8 @@ const STYLES={
   pop:{label:"Bold pop",use:"fun, celebration, hype, milestones, thank-yous, countdowns, playful or upbeat posts"},
   photo:{label:"Photo story",use:"real moments, events, people and places; works best with a photo from the art library; feels native to Instagram"},
   quote:{label:"Big quote",use:"quotes, one powerful line, testimonials, founder words, stories told in one sentence"},
-  retro:{label:"Retro zine",use:"throwbacks, playful lists, behind-the-scenes, tips with personality, quirky or nostalgic posts"}
+  retro:{label:"Retro zine",use:"throwbacks, playful lists, behind-the-scenes, tips with personality, quirky or nostalgic posts"},
+  soft:{label:"Soft badass",use:"fierce-but-warm statements, resilience, survivor strength, defiance with heart, bold asks; black with one pink accent; wrap the one or two words to emphasize in *asterisks* in the title, e.g. 'Soft heart. *Steel* spine.'"}
 };
 const stylesOf=b=>{const s=(b&&Array.isArray(b.styles)&&b.styles.filter(k=>STYLES[k]))||[];return s.length?s:["card"]};
 const PALS={casefile:{a:"#f5b52e",b:"#2468c4",c:"#d63a2a",dark:"#060b18",light:"#f7f3e6",soft:"#1a2440"},
@@ -204,9 +205,37 @@ function drawRetro(ctx,W,H,fr,b,t,arts,clock){
   drawArt(ctx,artImg,Z.artBox,t,clock,-0.05);
   if(Z.lineBox&&t>0.6){ctx.save();ctx.globalAlpha=easeO((t-0.6)/0.3);ctx.font=`${lf}px "Archivo Black"`;ctx.fillStyle=P.a;let ly=Z.lineBox.y;for(const l of Z.lineBox.L){ctx.fillText(l,70,ly);ly+=lh}ctx.restore()}
   drawFoot(ctx,W,H,b,arts,false)}
+function drawSoft(ctx,W,H,fr,b,t,arts,clock){
+  const P=palOf(b),big=H>1500,art=fr.art&&arts[fr.art],isPhoto=!!(art&&art.dataset&&art.dataset.kind==="photo"),pink=P.a==="#f5b52e"?"#ff4f9a":P.a;
+  ctx.fillStyle="#0f0b0e";ctx.fillRect(0,0,W,H);
+  if(isPhoto){ctx.save();ctx.filter="grayscale(1) contrast(1.25) brightness(.8)";photoBg(ctx,W,H,art,t,0);ctx.filter="none";ctx.globalCompositeOperation="multiply";ctx.fillStyle=pink;ctx.globalAlpha=0.55;ctx.fillRect(0,0,W,H);ctx.restore();const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,"rgba(15,11,14,.75)");g.addColorStop(0.5,"rgba(15,11,14,.15)");g.addColorStop(1,"rgba(15,11,14,.85)");ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+  else{const g=ctx.createRadialGradient(W*0.85,H*0.1,40,W*0.85,H*0.1,W*0.9);g.addColorStop(0,pink+"55");g.addColorStop(1,"rgba(0,0,0,0)");ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+  // film grain
+  const R=rng(hashStr(fr.title)+Math.floor((clock||0)*12));ctx.save();for(let i=0;i<900;i++){ctx.globalAlpha=0.05+R()*0.07;ctx.fillStyle=R()<0.5?"#ffffff":"#000000";ctx.fillRect(R()*W,R()*H,2,2)}ctx.restore();
+  // thin frame
+  ctx.save();ctx.strokeStyle=pink;ctx.lineWidth=3;ctx.globalAlpha=0.9*Math.min(1,t/0.4);ctx.strokeRect(28,28,W-56,H-56);ctx.restore();
+  const ft=footTopOf(b,arts,W,H),artImg=art&&!isPhoto?art:null;let y=big?190:96;
+  if(fr.kicker){ctx.save();ctx.globalAlpha=Math.min(1,t/0.25);ctx.font='500 30px "IBM Plex Mono"';ctx.fillStyle=pink;const k=fr.kicker.toUpperCase().split("").join(String.fromCharCode(8202));ctx.fillText(k,70,y+30);ctx.fillRect(70,y+48,60,4);ctx.restore();y+=86}
+  // title with *emphasis* words in pink
+  const raw=String(fr.title||"");const words=[];let em=false;for(const part of raw.split(/(\*)/)){if(part==="*"){em=!em;continue}const tight=words.length&&!/^\s/.test(part);part.split(/\s+/).filter(Boolean).forEach((w,i)=>{if(i===0&&tight&&/^[^A-Za-z0-9$]+$/.test(w))words[words.length-1].w+=w;else words.push({w:w.toUpperCase(),em})})}
+  if(!words.some(x=>x.em)&&words.length>2){const L=words.reduce((a,x,i)=>x.w.length>words[a].w.length?i:a,0);words[L].em=true}
+  ctx.font=`${big?62:54}px "Archivo Black"`;const lineN=fr.line?wrapLines(ctx,fr.line,W-140).length:0;
+  const reserve=(H-ft.top)+lineN*(big?70:60)+(fr.fields.length*56)+(fr.stamp?110:0)+(artImg?(big?360:230):0)+40;
+  const maxH=Math.max(160,H-y-reserve),maxW=W-140;let s=big?180:160,lines=[];
+  for(;s>=56;s-=4){ctx.font=`${s}px Anton`;lines=[];let cur=[],cw=0;const sp=ctx.measureText(" ").width;for(const x of words){const ww=ctx.measureText(x.w).width;if(cur.length&&cw+sp+ww>maxW){lines.push(cur);cur=[];cw=0}cur.push({...x,ww});cw+=(cur.length>1?sp:0)+ww}if(cur.length)lines.push(cur);if(lines.length*s*0.98<=maxH&&lines.every(l=>l.reduce((a,x)=>a+x.ww,0)+(l.length-1)*sp<=maxW))break}
+  ctx.font=`${s}px Anton`;const sp=ctx.measureText(" ").width;
+  lines.forEach((l,i)=>{const t0=0.08+i*0.09;if(t<t0)return;const kk=easeO((t-t0)/0.3);ctx.save();ctx.globalAlpha=kk;let x=70;const ly=y+s*0.92+i*s*0.98+(1-kk)*24;for(const wd of l){ctx.fillStyle=wd.em?pink:"#ffffff";ctx.fillText(wd.w,x,ly);x+=wd.ww+sp}ctx.restore()});
+  y+=lines.length*s*0.98+28;
+  fr.fields.forEach(([a,v],i)=>{const t0=0.5+i*0.13;if(t<t0)return;ctx.save();ctx.globalAlpha=easeO((t-t0)/0.2);ctx.font='500 30px "IBM Plex Mono"';ctx.fillStyle=pink;const la=(a||"").toUpperCase();ctx.fillText(la,70,y+30);const lw=la?ctx.measureText(la).width+24:0;ctx.font='30px "Archivo Black"';ctx.fillStyle="#ffffff";let fs=30;while(ctx.measureText(v.toUpperCase()).width>W-160-lw&&fs>18){fs-=2;ctx.font=`${fs}px "Archivo Black"`}ctx.fillText(v.toUpperCase(),70+lw,y+31);ctx.restore();y+=56});
+  if(fr.stamp&&t>0.7){ctx.save();ctx.globalAlpha=easeO((t-0.7)/0.2);ctx.font='44px Anton';const w=ctx.measureText(fr.stamp.toUpperCase()).width+52;ctx.translate(70+w/2,y+52);ctx.rotate(-0.05);ctx.strokeStyle=pink;ctx.lineWidth=5;rrect(ctx,-w/2,-38,w,76,38);ctx.stroke();ctx.fillStyle=pink;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(fr.stamp.toUpperCase(),0,3);ctx.restore()}
+  if(fr.stamp)y+=110;
+  const lf=big?52:46,lh=big?68:58;const Z=zoneLayout(ctx,artImg,fr.line||"",y+10,ft.top-24,W,big,'"Archivo Black"',lf,lh);
+  drawArt(ctx,artImg,Z.artBox,t,clock,0);
+  if(Z.lineBox&&t>0.6){ctx.save();ctx.globalAlpha=easeO((t-0.6)/0.3);ctx.font=`${lf}px "Archivo Black"`;let ly=Z.lineBox.y;for(const l of Z.lineBox.L){ctx.fillStyle="#ffffff";ctx.fillText(l,70,ly);ctx.fillStyle=pink;ctx.fillRect(70,ly+12,ctx.measureText(l).width,5);ly+=lh}ctx.restore()}
+  drawFoot(ctx,W,H,b,arts,true)}
 function drawFrame(ctx,W,H,fr,b,t,arts,clock){
-  const s=fr.style||"card";ctx.save();ctx.textAlign="left";ctx.textBaseline="alphabetic";ctx.globalAlpha=1;
-  if(s==="pop")drawPop(ctx,W,H,fr,b,t,arts,clock);else if(s==="photo")drawPhotoStory(ctx,W,H,fr,b,t,arts,clock);else if(s==="quote")drawQuote(ctx,W,H,fr,b,t,arts,clock);else if(s==="retro")drawRetro(ctx,W,H,fr,b,t,arts,clock);else drawCard(ctx,W,H,fr,b,t,arts,clock);
+  const s=fr.style||"card";if(s!=="soft"&&/\*/.test(fr.title||""))fr={...fr,title:fr.title.replace(/\*/g,"")};ctx.save();ctx.textAlign="left";ctx.textBaseline="alphabetic";ctx.globalAlpha=1;
+  if(s==="pop")drawPop(ctx,W,H,fr,b,t,arts,clock);else if(s==="photo")drawPhotoStory(ctx,W,H,fr,b,t,arts,clock);else if(s==="quote")drawQuote(ctx,W,H,fr,b,t,arts,clock);else if(s==="retro")drawRetro(ctx,W,H,fr,b,t,arts,clock);else if(s==="soft")drawSoft(ctx,W,H,fr,b,t,arts,clock);else drawCard(ctx,W,H,fr,b,t,arts,clock);
   ctx.restore()}
 async function artMap(b,frames){const A=artOf(b),m={};for(const f of frames){if(f.art&&!m[f.art]){const a=A.find(x=>x.name===f.art);if(a)try{const im=await loadImg(a.id);if(a.kind)im.dataset.kind=a.kind;m[f.art]=im}catch(e){}}}if(b&&b.logoId)try{m.__logo=await loadImg(b.logoId)}catch(e){}return m}
 async function renderStill(fr,b,arts){const c=document.createElement("canvas");c.width=1080;c.height=1350;drawFrame(c.getContext("2d"),1080,1350,fr,b,99,arts,0);return new Promise(r=>c.toBlob(r,"image/jpeg",0.92))}
