@@ -25,7 +25,7 @@ The procedure Claude runs on every sync (the hourly scheduled task, or when Ashl
    If a post has no `spec`, set `bufferError: "No visual yet. Click Make visual in Content Desk."` and skip it.
 4. For each post:
    1. Write a job file: `{"postId": <id>, "format": <format>, "spec": <spec>, "brand": <contents of renderer/brand-<brandId>.json>}`.
-      If the post has `aiArt.status == "ready"` and a `jobKey`, clone the brand's `aiArt.repo` (depth 1) and add `{"name": "ai-art", "file": <absolute path of art/<jobKey>.png in that clone>, "kind": "photo"}` to the job's `brand.art` list, so frames that use "ai-art" render with it.
+      If the post has `aiArt.status == "ready"` and a `jobKey`, clone the brand's `aiArt.repo` (depth 1) and copy `art/<jobKey>.png` from that clone to `tmp-ai/<jobKey>.png` inside this chip-media clone (don't commit it), and add `{"name": "ai-art", "file": "tmp-ai/<jobKey>.png", "kind": "photo"}` to the job's `brand.art` list, so frames that use "ai-art" render with it.
    2. Run `python3 renderer/render.py job.json media/<brandId>`.
    3. `git add` the files, commit, and push to `main`. Note the commit SHA.
    4. The media URLs are `https://cdn.jsdelivr.net/gh/ashleybelle23/chip-media@<SHA>/<path>`.
