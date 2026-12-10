@@ -14,7 +14,7 @@ The procedure Claude runs on every sync (the hourly scheduled task, or when Ashl
 
 ## Steps
 1. `git clone --depth 1 https://github.com/ashleybelle23/chip-media`, then `pip install playwright` if it's missing. Chrome is at `/usr/bin/google-chrome`.
-2. Read the brands with `db_list brands`. A brand takes part if it has `buffer.channels`.
+2. Read the brands with `db_list brands`. A brand takes part if it has `buffer.channels` and no `movedTo` (a brand with `movedTo` has its own desk now; never touch it here).
 3. Find posts to send with `db_query posts` where `status == "approved"`. Keep posts that:
    - have no `buffer.id` yet
    - have **no `remix` field** (remixes can't go through Buffer; see "Remix emails" below)
